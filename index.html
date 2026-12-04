@@ -1539,7 +1539,7 @@
             border-radius: 0 !important;
             box-shadow: none !important;
             overflow-x: hidden !important;
-            overflow-y: auto !important;
+            overflow-y: auto;
             overscroll-behavior: contain;
             scrollbar-width: thin;
             scrollbar-color: #3E2723 transparent;
@@ -1608,7 +1608,7 @@
             opacity: 1 !important;
             pointer-events: auto !important;
             overflow-x: hidden !important;
-            overflow-y: auto !important;
+            overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: #3E2723 transparent;
         }
@@ -1704,7 +1704,7 @@
             border-radius: 0 !important;
             box-shadow: none !important;
             overflow-x: hidden !important;
-            overflow-y: auto !important;
+            overflow-y: auto;
             -webkit-overflow-scrolling: touch;
         }
         body.map-first .sidebar .table-wrap { display: none !important; }
@@ -4378,8 +4378,11 @@
            и мобильная вёрстка не затрагиваются.
            ============================================================ */
         @media (min-width: 769px) {
-            /* Сама панель не прокручивается: прокрутка только у фильтров. */
+            /* Сама панель не прокручивается: прокрутка только у фильтров.
+               Высота — от низа шапки (72px), а не height:100% от родителя. */
             .sidebar {
+                height: calc(100vh - 72px) !important;
+                max-height: calc(100vh - 72px) !important;
                 overflow: hidden !important;
                 scrollbar-width: none;
             }
@@ -4421,11 +4424,14 @@
                 z-index: 6;
             }
 
-            /* C: мини-карта фиксированной компактной высоты, не растягивается. */
+            /* C: мини-карта адаптивной компактной высоты, не растягивается.
+               На высоких экранах 180px, на низких сжимается до 100px,
+               освобождая место фильтрам. */
             .sidebar .mini-map-canvas {
-                height: 180px !important;
-                min-height: 180px !important;
+                height: clamp(100px, 22vh, 180px) !important;
+                min-height: 0 !important;
                 max-height: 180px !important;
+                flex-shrink: 0 !important;
             }
 
             /* Единственный оставшийся скроллбар: тонкий, в цвет сайта. */
@@ -4437,6 +4443,43 @@
             .sidebar > .filters-panel::-webkit-scrollbar-track { background: transparent !important; }
             .sidebar > .filters-panel::-webkit-scrollbar-thumb { background: #8D6E63 !important; border-radius: 3px !important; }
             .sidebar > .filters-panel::-webkit-scrollbar-thumb:hover { background: #3E2723 !important; }
+        }
+
+        /* v179: адаптивная мини-карта на низких окнах (только десктоп). */
+        @media (max-height: 700px) and (min-width: 769px) {
+            .sidebar .mini-map-canvas {
+                height: 120px !important;
+                min-height: 0 !important;
+                max-height: 120px !important;
+            }
+        }
+        @media (max-height: 600px) and (min-width: 769px) {
+            .sidebar .mini-map-canvas {
+                height: 100px !important;
+                min-height: 0 !important;
+                max-height: 100px !important;
+            }
+            /* На самых низких окнах чуть уплотняем фильтры, чтобы
+               «Все статусы» помещались целиком, без обрезки. */
+            .sidebar > .filters-panel {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
+            .sidebar > .filters-panel .header-controls {
+                gap: 4px !important;
+            }
+            /* Компактнее нижняя зона, чтобы на очень низких окнах
+               (в т.ч. при масштабе 125%) фильтры помещались целиком. */
+            .sidebar > .mini-map-panel {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
+            .sidebar .mini-map-type-toggle { margin-bottom: 4px !important; }
+            .sidebar .mini-map-coords {
+                margin-top: 4px !important;
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+            }
         }
     </style>
 </head>
