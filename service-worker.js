@@ -4,7 +4,7 @@
    Тайлы карт (Яндекс/ESRI/OSM) и тяжёлые геоданные НЕ кэшируются.
    ============================================================ */
 
-const CACHE_VERSION = 'v2026-12-04-sidebar-gap-v180';
+const CACHE_VERSION = 'v2026-12-04-minimap-square-v181';
 // build: в слой «Памятники археологии» добавлены районные агрегаты
 // Тверской области (archaeolog.ru).
 const CACHE_NAME    = 'kabinet-' + CACHE_VERSION;          // 'kabinet-v2026-10-12'

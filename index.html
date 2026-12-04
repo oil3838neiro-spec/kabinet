@@ -4426,14 +4426,16 @@
                 z-index: 6;
             }
 
-            /* C: мини-карта идёт сразу под фильтрами и забирает остаток
-               высоты панели (с разумным потолком 260px). На низких окнах
-               фиксируется медиа-правилами ниже, чтобы не обрезать координаты. */
+            /* C: мини-карта идёт сразу под фильтрами. На высоких экранах —
+               квадрат 1:1 во всю ширину панели; на низких (медиа ниже) —
+               прямоугольник с ограничением по высоте, чтобы ничего не обрезать. */
             .sidebar .mini-map-canvas {
-                flex: 1 1 auto !important;
+                aspect-ratio: 1 / 1 !important;
+                width: 100% !important;
                 height: auto !important;
                 min-height: 140px !important;
-                max-height: min(260px, 26vh) !important;
+                max-height: none !important;
+                flex: 0 0 auto !important;
             }
 
             /* Единственный оставшийся скроллбар: тонкий, в цвет сайта. */
@@ -4485,6 +4487,30 @@
                 margin-top: 4px !important;
                 padding-top: 4px !important;
                 padding-bottom: 4px !important;
+            }
+        }
+
+        /* v181: квадратная мини-карта только на высоких экранах.
+           На низких — адаптивная высота, чтобы координаты и кнопка
+           «Копировать» всегда оставались видимыми. Только десктоп. */
+        @media (max-height: 800px) and (min-width: 769px) {
+            .sidebar .mini-map-canvas {
+                aspect-ratio: auto !important;
+                width: 100% !important;
+                height: clamp(140px, 24vh, 220px) !important;
+                min-height: 140px !important;
+                max-height: none !important;
+                flex: 0 0 auto !important;
+            }
+        }
+        @media (max-height: 650px) and (min-width: 769px) {
+            .sidebar .mini-map-canvas {
+                aspect-ratio: auto !important;
+                width: 100% !important;
+                height: clamp(120px, 20vh, 160px) !important;
+                min-height: 120px !important;
+                max-height: none !important;
+                flex: 0 0 auto !important;
             }
         }
     </style>
@@ -9765,6 +9791,8 @@
         let miniMapSchemeLayer = null;
         let miniMapSatelliteLayer = null;
         let miniMapType = 'scheme';
+        let miniMapResizeObserver = null;
+        let miniMapResizeTimer = null;
         let isMapSyncing = false;
         let isMainMapZooming = false;
         let isMiniMapZooming = false;
@@ -10691,6 +10719,21 @@
             });
             miniMap.on('move', updateMiniMapCoords);
             updateMiniMapCoords();
+
+            // v181: квадратная/адаптивная мини-карта меняет размер контейнера —
+            // Leaflet должен пересчитать его, иначе тайлы не заполнят площадь.
+            // Только десктоп, чтобы не менять поведение мобильной версии.
+            if (!miniMapResizeObserver && typeof ResizeObserver !== 'undefined') {
+                miniMapResizeObserver = new ResizeObserver(function() {
+                    if (window.innerWidth <= 768 || !miniMap) return;
+                    if (miniMapResizeTimer) clearTimeout(miniMapResizeTimer);
+                    miniMapResizeTimer = setTimeout(function() {
+                        miniMapResizeTimer = null;
+                        if (miniMap) miniMap.invalidateSize({ pan: false });
+                    }, 80);
+                });
+                miniMapResizeObserver.observe(container);
+            }
         }
 
         // Большая карта → мини-карта (только центр, зум независимый).
