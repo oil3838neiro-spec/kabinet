@@ -4394,12 +4394,14 @@
             .sidebar > .sidebar-view-toggle { order: 0; flex: 0 0 auto !important; }
             .sidebar > .sidebar-stats       { order: 1; flex: 0 0 auto !important; }
             .sidebar > .filters-panel       { order: 2; }
-            .sidebar > .mini-map-panel      { order: 3; flex: 0 0 auto !important; margin-top: 0 !important; }
+            body.map-first .sidebar > .mini-map-panel { order: 3; flex: 1 0 auto !important; display: flex !important; flex-direction: column !important; min-height: 0 !important; margin-top: 0 !important; padding-top: 4px !important; }
             .sidebar > .table-wrap          { order: 4; }
 
-            /* B: единственная прокручиваемая зона в режиме карты. */
+            /* B: единственная прокручиваемая зона в режиме карты.
+               flex-grow:0 — фильтры занимают только свою высоту, поэтому
+               мини-карта идёт сразу под ними, без пустого зазора. */
             body.map-first .sidebar > .filters-panel {
-                flex: 1 1 auto !important;
+                flex: 0 1 auto !important;
                 min-height: 0 !important;
                 max-height: none !important;
                 overflow-y: auto !important;
@@ -4424,14 +4426,14 @@
                 z-index: 6;
             }
 
-            /* C: мини-карта адаптивной компактной высоты, не растягивается.
-               На высоких экранах 180px, на низких сжимается до 100px,
-               освобождая место фильтрам. */
+            /* C: мини-карта идёт сразу под фильтрами и забирает остаток
+               высоты панели (с разумным потолком 260px). На низких окнах
+               фиксируется медиа-правилами ниже, чтобы не обрезать координаты. */
             .sidebar .mini-map-canvas {
-                height: clamp(100px, 22vh, 180px) !important;
-                min-height: 0 !important;
-                max-height: 180px !important;
-                flex-shrink: 0 !important;
+                flex: 1 1 auto !important;
+                height: auto !important;
+                min-height: 140px !important;
+                max-height: min(260px, 26vh) !important;
             }
 
             /* Единственный оставшийся скроллбар: тонкий, в цвет сайта. */
@@ -4445,9 +4447,11 @@
             .sidebar > .filters-panel::-webkit-scrollbar-thumb:hover { background: #3E2723 !important; }
         }
 
-        /* v179: адаптивная мини-карта на низких окнах (только десктоп). */
+        /* v179/v180: адаптивная мини-карта на низких окнах (только десктоп). */
         @media (max-height: 700px) and (min-width: 769px) {
+            body.map-first .sidebar > .mini-map-panel { flex: 0 0 auto !important; }
             .sidebar .mini-map-canvas {
+                flex: 0 0 auto !important;
                 height: 120px !important;
                 min-height: 0 !important;
                 max-height: 120px !important;
@@ -4455,6 +4459,7 @@
         }
         @media (max-height: 600px) and (min-width: 769px) {
             .sidebar .mini-map-canvas {
+                flex: 0 0 auto !important;
                 height: 100px !important;
                 min-height: 0 !important;
                 max-height: 100px !important;
@@ -4470,7 +4475,8 @@
             }
             /* Компактнее нижняя зона, чтобы на очень низких окнах
                (в т.ч. при масштабе 125%) фильтры помещались целиком. */
-            .sidebar > .mini-map-panel {
+            body.map-first .sidebar > .mini-map-panel {
+                flex: 0 0 auto !important;
                 padding-top: 4px !important;
                 padding-bottom: 4px !important;
             }
