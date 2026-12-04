@@ -4368,6 +4368,76 @@
             }
         }
         /* MOBILE-UI-V177-END */
+
+        /* ============================================================
+           v178: ДЕСКТОП — сайдбар как flex-колонка фиксированной высоты.
+           A) верх: переключатели + счётчик «Найдено» — не сжимаются;
+           B) середина: фильтры — ЕДИНСТВЕННАЯ прокручиваемая зона;
+           C) низ: компактная мини-карта 180px + координаты + «Копировать».
+           Действует ТОЛЬКО >768px, блоки MOBILE-UI-V175/V176/V177
+           и мобильная вёрстка не затрагиваются.
+           ============================================================ */
+        @media (min-width: 769px) {
+            /* Сама панель не прокручивается: прокрутка только у фильтров. */
+            .sidebar {
+                overflow: hidden !important;
+                scrollbar-width: none;
+            }
+            .sidebar::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
+
+            /* Порядок зон: A (переключатели, счётчик) → B (фильтры) →
+               C (мини-карта) → список. Меняется только визуальный порядок,
+               DOM остаётся прежним, поэтому мобилка не затронута. */
+            .sidebar > .sidebar-view-toggle { order: 0; flex: 0 0 auto !important; }
+            .sidebar > .sidebar-stats       { order: 1; flex: 0 0 auto !important; }
+            .sidebar > .filters-panel       { order: 2; }
+            .sidebar > .mini-map-panel      { order: 3; flex: 0 0 auto !important; margin-top: 0 !important; }
+            .sidebar > .table-wrap          { order: 4; }
+
+            /* B: единственная прокручиваемая зона в режиме карты. */
+            body.map-first .sidebar > .filters-panel {
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+            }
+            /* В режиме списка фильтры идут по контенту, остаток забирает список. */
+            body.table-open .sidebar > .filters-panel {
+                flex: 0 1 auto !important;
+                min-height: 0 !important;
+                overflow-y: auto !important;
+            }
+            body.table-open .sidebar > .table-wrap {
+                flex: 1 1 auto !important;
+                min-height: 0 !important;
+                overflow-y: auto !important;
+            }
+
+            /* Селект региона закреплён сверху области фильтров — не уезжает. */
+            body.map-first .sidebar > .filters-panel .region-filter {
+                position: sticky;
+                top: 0;
+                z-index: 6;
+            }
+
+            /* C: мини-карта фиксированной компактной высоты, не растягивается. */
+            .sidebar .mini-map-canvas {
+                height: 180px !important;
+                min-height: 180px !important;
+                max-height: 180px !important;
+            }
+
+            /* Единственный оставшийся скроллбар: тонкий, в цвет сайта. */
+            .sidebar > .filters-panel {
+                scrollbar-width: thin;
+                scrollbar-color: #8D6E63 transparent;
+            }
+            .sidebar > .filters-panel::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+            .sidebar > .filters-panel::-webkit-scrollbar-track { background: transparent !important; }
+            .sidebar > .filters-panel::-webkit-scrollbar-thumb { background: #8D6E63 !important; border-radius: 3px !important; }
+            .sidebar > .filters-panel::-webkit-scrollbar-thumb:hover { background: #3E2723 !important; }
+        }
     </style>
 </head>
 <body class="map-first">
