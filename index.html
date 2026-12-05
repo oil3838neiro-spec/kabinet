@@ -2179,8 +2179,10 @@
         .mini-map-canvas {
             position: relative;
             width: 100%;
-            height: 240px;
-            max-height: calc(100vh - 330px);
+            height: 250px;
+            flex: 0 0 auto;
+            flex-shrink: 0;
+            max-height: none;
             border: 1px solid #b49b7a;
             border-radius: 10px;
             overflow: hidden;
@@ -2192,7 +2194,7 @@
         }
         @media (max-width: 768px) {
             .mini-map-canvas {
-                height: min(240px, calc(100vh - 330px));
+                height: 250px;
             }
             .mini-map-panel { padding: 8px; }
             .sidebar-view-toggle { padding-right: 46px; }
@@ -4430,11 +4432,11 @@
                квадрат 1:1 во всю ширину панели; на низких (медиа ниже) —
                прямоугольник с ограничением по высоте, чтобы ничего не обрезать. */
             .sidebar .mini-map-canvas {
-                aspect-ratio: 1 / 1 !important;
+                aspect-ratio: auto !important;
                 width: 100% !important;
-                height: auto !important;
-                min-height: 140px !important;
-                max-height: none !important;
+                height: 250px !important;
+                min-height: 250px !important;
+                max-height: 250px !important;
                 flex: 0 0 auto !important;
             }
 
@@ -4454,17 +4456,17 @@
             body.map-first .sidebar > .mini-map-panel { flex: 0 0 auto !important; }
             .sidebar .mini-map-canvas {
                 flex: 0 0 auto !important;
-                height: 120px !important;
-                min-height: 0 !important;
-                max-height: 120px !important;
+                height: 200px !important;
+                min-height: 200px !important;
+                max-height: 200px !important;
             }
         }
         @media (max-height: 600px) and (min-width: 769px) {
             .sidebar .mini-map-canvas {
                 flex: 0 0 auto !important;
-                height: 100px !important;
-                min-height: 0 !important;
-                max-height: 100px !important;
+                height: 200px !important;
+                min-height: 200px !important;
+                max-height: 200px !important;
             }
             /* На самых низких окнах чуть уплотняем фильтры, чтобы
                «Все статусы» помещались целиком, без обрезки. */
@@ -4497,9 +4499,9 @@
             .sidebar .mini-map-canvas {
                 aspect-ratio: auto !important;
                 width: 100% !important;
-                height: clamp(140px, 24vh, 220px) !important;
-                min-height: 140px !important;
-                max-height: none !important;
+                height: 200px !important;
+                min-height: 200px !important;
+                max-height: 200px !important;
                 flex: 0 0 auto !important;
             }
         }
@@ -4507,10 +4509,104 @@
             .sidebar .mini-map-canvas {
                 aspect-ratio: auto !important;
                 width: 100% !important;
-                height: clamp(120px, 20vh, 160px) !important;
-                min-height: 120px !important;
-                max-height: none !important;
+                height: 200px !important;
+                min-height: 200px !important;
+                max-height: 200px !important;
                 flex: 0 0 auto !important;
+            }
+        }
+
+        /* Ползунок прокрутки в левой панели скрыт во всех браузерах
+           (в т.ч. Opera/Яндекс), прокрутка при этом работает. */
+        .sidebar,
+        .sidebar > .filters-panel,
+        .filters-panel {
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+        }
+        .sidebar::-webkit-scrollbar,
+        .sidebar > .filters-panel::-webkit-scrollbar,
+        .filters-panel::-webkit-scrollbar {
+            width: 0 !important;
+            height: 0 !important;
+            display: none !important;
+            background: transparent !important;
+        }
+        .sidebar::-webkit-scrollbar-track,
+        .sidebar > .filters-panel::-webkit-scrollbar-track,
+        .filters-panel::-webkit-scrollbar-track {
+            background: transparent !important;
+        }
+        .sidebar::-webkit-scrollbar-thumb,
+        .sidebar > .filters-panel::-webkit-scrollbar-thumb,
+        .filters-panel::-webkit-scrollbar-thumb {
+            display: none !important;
+            background: transparent !important;
+        }
+
+        /* Блоки левой панели идут строго друг за другом: обычный поток,
+           отступы, без position:absolute, отрицательных margin и translateY. */
+        @media (min-width: 769px) {
+            .sidebar {
+                display: flex !important;
+                flex-direction: column !important;
+                overflow-y: auto !important;
+                overflow-x: hidden !important;
+                padding-bottom: 10px !important;
+            }
+            body.map-first .sidebar > .filters-panel {
+                position: static !important;
+                flex: 0 0 auto !important;
+                min-height: auto !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .sidebar .filters-panel .header-controls {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                align-items: stretch !important;
+                gap: 0 !important;
+            }
+            .sidebar .filters-panel .header-controls > * {
+                position: static !important;
+                transform: none !important;
+                flex: 0 0 auto !important;
+                width: 100% !important;
+                max-width: none !important;
+                min-width: 0 !important;
+                margin: 0 0 10px 0 !important;
+            }
+            .sidebar .filters-panel .header-controls > .region-filter,
+            .sidebar .filters-panel .header-controls > .group-filter,
+            .sidebar .filters-panel .header-controls > .status-filter {
+                border-radius: 24px !important;
+            }
+            .sidebar > .sidebar-stats {
+                position: static !important;
+                flex: 0 0 auto !important;
+                margin-top: 15px !important;
+                margin-bottom: 15px !important;
+            }
+            body.map-first .sidebar > .mini-map-panel {
+                flex: 0 0 auto !important;
+                height: 372px !important;
+                min-height: 372px !important;
+                max-height: 372px !important;
+                margin-top: auto !important;
+                margin-bottom: 0 !important;
+                padding-bottom: 10px !important;
+                overflow: hidden !important;
+            }
+            .sidebar .mini-map-canvas {
+                margin-top: 10px !important;
+            }
+        }
+        @media (max-height: 800px) and (min-width: 769px) {
+            body.map-first .sidebar > .mini-map-panel {
+                height: 330px !important;
+                min-height: 330px !important;
+                max-height: 330px !important;
             }
         }
     </style>
@@ -4570,11 +4666,6 @@
             <!-- ================= ЛЕВАЯ ПАНЕЛЬ ================= -->
             <aside class="sidebar" id="sidebar">
                 <button class="sidebar-close" onclick="closeSidebar()" title="Закрыть">✕</button>
-
-                <div class="sidebar-view-toggle">
-                    <button class="btn btn-view-toggle active" id="mapViewBtn" onclick="setSidebarMode('map')" title="Показать мини-карту"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="ui-icon-badge" cx="12" cy="12" r="11.25" fill="#3E2723" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.5"/><g class="ui-icon-symbol" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 8.3 L9.4 7.2 L12.4 8.3 L15.2 7.2 L17.4 8.3 V15.7 L15.2 16.8 L12.4 15.7 L9.4 16.8 L6.6 15.7 Z"/><path d="M9.4 7.2 V16.8 M12.4 8.3 V15.7"/><path d="M12.4 9.7 C11.4 9.7 10.7 10.4 10.7 11.4 C10.7 12.5 12.4 14.1 12.4 14.1 C12.4 14.1 14.1 12.5 14.1 11.4 C14.1 10.4 13.4 9.7 12.4 9.7 Z"/></g></svg><span>Карта</span></button>
-                    <button class="btn btn-view-toggle" id="listViewBtn" onclick="setSidebarMode('list')" title="Показать список точек"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><circle class="ui-icon-badge" cx="12" cy="12" r="11.25" fill="#3E2723" fill-opacity="0.9" stroke="#FFFFFF" stroke-width="1.5"/><g class="ui-icon-symbol" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 9.2 H16.4 M7.6 12 H16.4 M7.6 14.8 H16.4"/></g></svg><span>Список</span></button>
-                </div>
 
                 <div id="filtersPanel" class="filters-panel">
                     <input type="text" id="searchInput" value="" style="display:none;" aria-hidden="true" tabindex="-1"
@@ -10749,32 +10840,26 @@
         }
         window.syncMiniMapFromMain = syncMiniMapFromMain;
 
-        // Переключение вкладок сайдбара: список / мини-карта.
+        // Вкладки «Карта/Список» удалены — сайдбар всегда в режиме карты.
         function setSidebarMode(mode) {
-            // На мобильных список скрыт — всегда остаёмся в режиме карты.
-            if (window.innerWidth <= 768 && mode !== 'map') mode = 'map';
-            const mapMode = mode === 'map';
-            document.body.classList.toggle('map-first', mapMode);
-            document.body.classList.toggle('table-open', !mapMode);
+            mode = 'map';
+            const mapMode = true;
+            document.body.classList.add('map-first');
+            document.body.classList.remove('table-open');
 
             const listBtn = document.getElementById('listViewBtn');
             const mapBtn = document.getElementById('mapViewBtn');
-            if (listBtn) listBtn.classList.toggle('active', !mapMode);
-            if (mapBtn) mapBtn.classList.toggle('active', mapMode);
+            if (listBtn) listBtn.classList.toggle('active', false);
+            if (mapBtn) mapBtn.classList.toggle('active', true);
 
-            if (mapMode) {
-                requestAnimationFrame(function() {
-                    initMiniMap();
-                    if (miniMap) {
-                        miniMap.invalidateSize();
-                        syncMiniMapFromMain();
-                    }
-                    updateMiniMapCoords();
-                });
-            } else {
-                renderSidebarList();
-                if (miniMap) setTimeout(function() { miniMap.invalidateSize(); }, 30);
-            }
+            requestAnimationFrame(function() {
+                initMiniMap();
+                if (miniMap) {
+                    miniMap.invalidateSize();
+                    syncMiniMapFromMain();
+                }
+                updateMiniMapCoords();
+            });
         }
         window.setSidebarMode = setSidebarMode;
 
